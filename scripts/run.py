@@ -44,7 +44,8 @@ fuzz_cmd = [sys.executable, "/Archipelago/fuzz.py",
             "-g", stub,
             "-r", "50"]
 subprocess.run(fuzz_cmd, check=False)
-shutil.copy("/Archipelago/fuzz_output/report.json", "/out/fuzz_output.json")
+if os.path.exists("/Archipelago/fuzz_output/report.json"):
+    shutil.copy("/Archipelago/fuzz_output/report.json", "/out/fuzz_output.json")
 
 try:
     get_worldman = requests.get("https://github.com/silasary/Archipelago/releases/download/apworld_manager-0.0.26/apworld_manager.apworld")
@@ -63,7 +64,8 @@ try:
         "--hook", "worlds.tracker.fuzzer_hook:Hook"
     ]
     subprocess.run(fuzz_ut_cmd, check=False)
-    shutil.copy("/Archipelago/fuzz_output/report.json", "/out/fuzz_ut_output.json")
+    if os.path.exists("/Archipelago/fuzz_output/report.json"):
+        shutil.copy("/Archipelago/fuzz_output/report.json", "/out/fuzz_ut_output.json")
 except requests.exceptions.HTTPError:
     print("Failed to download world manager, skipping UT fuzzing")
 
