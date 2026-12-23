@@ -1,5 +1,5 @@
 import os
-from typing import NamedTuple
+from typing import Any, NamedTuple
 import json
 import zipfile
 import glob
@@ -32,9 +32,14 @@ def setup_world():
             manifest = "{}"
     print(f"Extracted world {world} to /Archipelago/worlds")
 
-    parsed_manifest = json.loads(manifest)
+    parsed_manifest: dict[str, Any]
+    try:
+        parsed_manifest = json.loads(manifest)
+    except json.JSONDecodeError:
+        print("Failed to parse archipelago.json")
+        parsed_manifest = {}
 
-    stat = WorldInfo(game=parsed_manifest.get("game"), stub=stub, manifest=parsed_manifest)
+    stat = WorldInfo(game=parsed_manifest.get("game", ""), stub=stub, manifest=parsed_manifest)
     with open("/out/stat.json", 'w') as f:
         json.dump(stat._asdict(), f, indent=4)
     return stat
